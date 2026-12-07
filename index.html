@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Interview Prep — Akshit Kamboj</title>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --border: #334155;
+      --code-bg: #020617;
+    }
+    [data-theme="light"] {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --border: #cbd5e1;
+      --code-bg: #f1f5f9;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0.65rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn, .theme-btn {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.4rem 0.75rem;
+      border-radius: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    main {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 1.25rem 1rem 4rem;
+    }
+    h1, h2, h3, h4 {
+      color: var(--accent);
+      margin-top: 1.6rem;
+      line-height: 1.3;
+    }
+    h1 { font-size: 1.6rem; border-bottom: 1px solid var(--border); padding-bottom: 0.4rem; }
+    h2 { font-size: 1.3rem; }
+    h3 { font-size: 1.1rem; }
+    a { color: var(--accent); }
+    blockquote {
+      margin: 0.8rem 0;
+      padding: 0.6rem 1rem;
+      border-left: 4px solid var(--accent);
+      background: var(--surface);
+      border-radius: 0 0.4rem 0.4rem 0;
+    }
+    pre {
+      background: var(--code-bg);
+      padding: 0.85rem;
+      border-radius: 0.5rem;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      font-size: 0.85rem;
+    }
+    code {
+      background: var(--code-bg);
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.3rem;
+      font-size: 0.88em;
+    }
+    pre code { background: transparent; padding: 0; }
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin: 1rem 0;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.65rem;
+      text-align: left;
+    }
+    th { background: var(--surface); color: var(--accent); }
+    hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="tabs">
+      <button class="tab-btn active" data-file="HR_Round.md">HR & MD Round</button>
+      <button class="tab-btn" data-file="Projects.md">Projects</button>
+      <button class="tab-btn" data-file="Skills.md">Skills</button>
+    </div>
+    <button class="theme-btn" id="themeToggle">☀️ Light</button>
+  </header>
+
+  <main id="content">Loading...</main>
+
+  <script>
+    const contentEl = document.getElementById("content");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const themeBtn = document.getElementById("themeToggle");
+
+    async function loadMarkdown(file) {
+      contentEl.innerHTML = "<p>Loading...</p>";
+      try {
+        const res = await fetch(`./${file}`);
+        if (!res.ok) throw new Error(`Failed to load ${file}`);
+        const md = await res.text();
+        contentEl.innerHTML = marked.parse(md);
+        // Wrap tables for mobile horizontal scrolling
+        contentEl.querySelectorAll("table").forEach(tbl => {
+          const wrap = document.createElement("div");
+          wrap.className = "table-wrap";
+          tbl.parentNode.insertBefore(wrap, tbl);
+          wrap.appendChild(tbl);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        contentEl.innerHTML = `<p>Error: ${err.message}</p>`;
+      }
+    }
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        loadMarkdown(btn.dataset.file);
+      });
+    });
+
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      themeBtn.textContent = isLight ? "☀️ Light" : "🌙 Dark";
+    });
+
+    loadMarkdown("HR_Round.md");
+  </script>
+</body>
+</html>
